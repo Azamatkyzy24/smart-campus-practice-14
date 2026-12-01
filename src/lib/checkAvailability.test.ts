@@ -176,3 +176,30 @@ describe('parseInput / validateRequest', () => {
     });
   });
 });
+
+describe('Issue #2: feedback for duration over 120 minutes', () => {
+  it('121 minutes gives INVALID_DURATION with the specific "too long" message', () => {
+    const result = validateRequest({ start: 700, duration: 121, now: 540 });
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.reasonCode).toBe('INVALID_DURATION');
+      expect(result.message).toBe(
+        'Duration is too long: 121 minutes requested, the maximum is 120 minutes. Please choose 120 minutes or less.'
+      );
+    }
+  });
+
+  it('120 minutes is still allowed', () => {
+    const result = validateRequest({ start: 700, duration: 120, now: 540 });
+    expect(result.ok).toBe(true);
+  });
+
+  it('0 minutes keeps the general duration message', () => {
+    const result = validateRequest({ start: 700, duration: 0, now: 540 });
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.reasonCode).toBe('INVALID_DURATION');
+      expect(result.message).toBe('Duration must be between 1 and 120 minutes.');
+    }
+  });
+});
