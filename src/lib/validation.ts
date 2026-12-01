@@ -58,11 +58,18 @@ export function validateRequest(input: {
   }
 
   // Rule 2: duration 1–120 (AC2)
-  if (duration <= 0 || duration > MAX_DURATION) {
+  if (duration <= 0) {
     return {
       ok: false,
       reasonCode: 'INVALID_DURATION',
       message: `Duration must be between 1 and ${MAX_DURATION} minutes.`,
+    };
+  }
+  if (duration > MAX_DURATION) {
+    return {
+      ok: false,
+      reasonCode: 'INVALID_DURATION',
+      message: `Duration is too long: ${duration} minutes requested, the maximum is ${MAX_DURATION} minutes. Please choose ${MAX_DURATION} minutes or less.`,
     };
   }
 
