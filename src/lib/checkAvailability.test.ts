@@ -46,6 +46,9 @@ describe('Practice #12 contract tests T1–T8', () => {
     const r = check(700, 121);
     expect(r.status).toBe('invalid');
     expect(r.reasonCode).toBe('INVALID_DURATION');
+    expect(r.message).toBe(
+      'Duration is too long: 121 minutes requested, the maximum is 120 minutes. Please choose 120 minutes or less.'
+    );
   });
 
   it('T6: past start time (500, 30) -> validation error', () => {
@@ -174,5 +177,52 @@ describe('parseInput / validateRequest', () => {
       ok: true,
       request: { start: 700, duration: 60, end: 760, now: 540 },
     });
+  });
+});
+
+describe('Issue #2: feedback for duration over 120 minutes', () => {
+  it('121 minutes gives INVALID_DURATION with the specific "too long" message', () => {
+    const result = validateRequest({ start: 700, duration: 121, now: 540 });
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.reasonCode).toBe('INVALID_DURATION');
+      expect(result.message).toBe(
+        'Duration is too long: 121 minutes requested, the maximum is 120 minutes. Please choose 120 minutes or less.'
+      );
+    }
+  });
+
+  it('120 minutes is still allowed', () => {
+    const result = validateRequest({ start: 700, duration: 120, now: 540 });
+    expect(result.ok).toBe(true);
+  });
+
+  it('0 minutes keeps the general duration message', () => {
+    const result = validateRequest({ start: 700, duration: 0, now: 540 });
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.reasonCode).toBe('INVALID_DURATION');
+      expect(result.message).toBe('Duration must be between 1 and 120 minutes.');
+    }
+  });
+  
+  it('negative duration (-30) keeps the general duration message', () => {
+    const result = validateRequest({ start: 700, duration: -30, now: 540 });
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.reasonCode).toBe('INVALID_DURATION');
+      expect(result.message).toBe('Duration must be between 1 and 120 minutes.');
+    }
+  });
+
+  it('large duration (1000) gets the "too long" message', () => {
+    const result = validateRequest({ start: 700, duration: 1000, now: 540 });
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.reasonCode).toBe('INVALID_DURATION');
+      expect(result.message).toBe(
+        'Duration is too long: 1000 minutes requested, the maximum is 120 minutes. Please choose 120 minutes or less.'
+      );
+    }
   });
 });
